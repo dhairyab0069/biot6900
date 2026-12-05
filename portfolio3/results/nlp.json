@@ -1,0 +1,65 @@
+{
+ "n": 345,
+ "deaths": 96,
+ "auroc": {
+  "rule_features": [
+   0.603,
+   0.07
+  ],
+  "tfidf_text": [
+   0.758,
+   0.062
+  ],
+  "tfidf_later_event_words_removed": [
+   0.758,
+   0.062
+  ],
+  "site_code_only": [
+   0.702,
+   0.063
+  ],
+  "rule_unseen_hospitals": [
+   0.563,
+   0.048
+  ],
+  "tfidf_unseen_hospitals": [
+   0.498,
+   0.062
+  ]
+ },
+ "reports_with_later_event_word": 5,
+ "top_death_words": {
+  "tumor classification": 0.537,
+  "classification": 0.533,
+  "cells": 0.471,
+  "mitotic count": 0.461,
+  "tumor cells": 0.432,
+  "the base": 0.393,
+  "found": 0.38,
+  "op diagnosis": 0.372,
+  "count": 0.355,
+  "isolated tumor": 0.35,
+  "poorly differentiated": 0.35,
+  "dermis": 0.346,
+  "pagetoid": 0.344,
+  "membrane staining": 0.328,
+  "op": 0.328
+ },
+ "top_survival_words": {
+  "lymph node": -0.569,
+  "sentinel": -0.55,
+  "node": -0.548,
+  "level": -0.485,
+  "paraffin embedded": -0.441,
+  "negative for": -0.44,
+  "component": -0.435,
+  "paraffin": -0.415,
+  "excision": -0.412,
+  "embedded": -0.404,
+  "sentinel lymph": -0.397,
+  "the surgical": -0.395,
+  "stage pathologic": -0.387,
+  "has been": -0.372,
+  "axillary sentinel": -0.367
+ }
+}

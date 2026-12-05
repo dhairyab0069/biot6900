@@ -1,0 +1,53 @@
+{
+ "n_all": 1083,
+ "deaths_all": 151,
+ "median_followup_years": 2.35,
+ "stage_logrank_p": 6.49175366454437e-20,
+ "stage_5y_survival": {
+  "1": [
+   182,
+   0.911
+  ],
+  "2": [
+   613,
+   0.856
+  ],
+  "3": [
+   246,
+   0.73
+  ],
+  "4": [
+   20,
+   0.27
+  ]
+ },
+ "cindex": {
+  "clinical": [
+   0.761,
+   0.038
+  ],
+  "clinical + RNA": [
+   0.765,
+   0.032
+  ]
+ },
+ "n_cox": 1059,
+ "deaths_cox": 142,
+ "risk_group_hr": 3.14,
+ "risk_group_logrank_p": 1.6394052545912632e-11,
+ "five_year_survival_high_low": [
+  0.708,
+  0.917
+ ],
+ "events_needed": {
+  "0.6": 120,
+  "0.7": 247,
+  "0.8": 631
+ },
+ "enrolment_target_hr07": 847,
+ "enrolment_months_median_p90": [
+  29.0,
+  30.0
+ ],
+ "recruiting_trials_ctgov": 2447
+}

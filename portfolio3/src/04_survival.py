@@ -1,0 +1,163 @@
+# %% [markdown]
+# # Part 4: Survival, stratification and a trial-size check (Lab 12 methods)
+#
+# Parts 1 and 3 used a yes/no label (died within 5 years) and so had to leave out every patient censored before
+# 5 years. Survival methods keep them: a patient followed for 3 years without dying still tells us they lived
+# 3 years. Here: Kaplan-Meier by stage, a Cox model on clinical data and RNA, risk groups from out-of-fold
+# predictions, and how many events and patients a trial enriched for the high-risk group would need.
+
+# %%
+import os, sys, json, warnings
+warnings.filterwarnings("ignore")
+sys.path.insert(0, "..")  # common.py
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+from scipy.stats import norm
+from lifelines import KaplanMeierFitter, CoxPHFitter
+from lifelines.statistics import multivariate_logrank_test, logrank_test
+from lifelines.utils import concordance_index
+from sklearn.model_selection import KFold
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+import common as C
+
+surv = C.survival()
+clin = C.clinical()
+rna = C.omics("rna_hiseq")
+df = surv.join(clin, how="inner")
+df = df[df["time"] > 0]
+print("primary-tumour patients with survival:", len(df), "| deaths:", int(df.event.sum()),
+      f"| median follow-up {df.time.median()/365.25:.1f} years")
+print("patients with a 5-year yes/no label (Parts 1 and 3 could only use these):", len(C.five_year_label(surv)))
+
+# %% [markdown]
+# ## A. Kaplan-Meier by stage
+
+# %%
+st = df.dropna(subset=["stage"])
+lr_stage = multivariate_logrank_test(st["time"], st["stage"], st["event"])
+print(f"log-rank across stages: chi2 = {lr_stage.test_statistic:.1f}, p = {lr_stage.p_value:.2e}")
+km5 = {}
+for s in sorted(st.stage.unique()):
+    k = KaplanMeierFitter().fit(st.loc[st.stage == s, "time"], st.loc[st.stage == s, "event"])
+    km5[int(s)] = (int((st.stage == s).sum()), round(float(k.survival_function_at_times(C.FIVE_YEARS).iloc[0]), 3))
+print("stage: (n, 5-year survival)", km5)
+
+# %% [markdown]
+# ## B. Cox models, 5-fold cross-validated concordance (C-index), repeated 5 times
+# Clinical only versus clinical + RNA (30 principal components of the 2000 most variable genes, fitted on train folds).
+
+# %%
+CLIN_COLS = ["age", "stage", "nodes_pos", "er_pos", "pr_pos", "her2_pos"]
+d = df.dropna(subset=["age", "stage"]).copy()
+d = d[d.index.isin(rna.index)]
+Xr = rna.loc[d.index].values
+print("patients for the Cox models:", len(d), "| deaths:", int(d.event.sum()))
+
+def fold_frames(tr, te, use_rna):
+    a = d.iloc[tr][CLIN_COLS].copy(); b = d.iloc[te][CLIN_COLS].copy()
+    med = a.median(); a, b = a.fillna(med), b.fillna(med)
+    sc = StandardScaler().fit(a); a = pd.DataFrame(sc.transform(a), columns=CLIN_COLS); b = pd.DataFrame(sc.transform(b), columns=CLIN_COLS)
+    if use_rna:
+        keep = np.argsort(Xr[tr].var(0))[-2000:]
+        s2 = StandardScaler().fit(Xr[tr][:, keep]); p = PCA(10, random_state=C.SEED).fit(s2.transform(Xr[tr][:, keep]))
+        ra, rb = p.transform(s2.transform(Xr[tr][:, keep])), p.transform(s2.transform(Xr[te][:, keep]))
+        for j in range(ra.shape[1]): a[f"rna_pc{j+1}"], b[f"rna_pc{j+1}"] = ra[:, j], rb[:, j]
+    for frame, idx in [(a, tr), (b, te)]:
+        frame["time"], frame["event"] = d["time"].values[idx], d["event"].values[idx]
+    return a, b
+
+cidx = {"clinical": [], "clinical + RNA": []}
+oof_risk = np.zeros(len(d))
+for rep in range(5):
+    for tr, te in KFold(5, shuffle=True, random_state=rep).split(d):
+        for name, use_rna in [("clinical", False), ("clinical + RNA", True)]:
+            a, b = fold_frames(tr, te, use_rna)
+            m = CoxPHFitter(penalizer=0.1).fit(a, "time", "event")
+            risk = m.predict_partial_hazard(b).values
+            cidx[name].append(concordance_index(b["time"], -risk, b["event"]))
+            if rep == 0 and use_rna: oof_risk[te] = risk
+for k, v in cidx.items(): print(f"{k:16s} C-index {np.mean(v):.3f} ± {np.std(v):.3f}")
+
+# %% [markdown]
+# ## C. Risk groups from out-of-fold predictions (clinical + RNA), high vs low (split at the median)
+# Each patient's risk comes from a model that never saw that patient, so the curves are not fitted to themselves.
+
+# %%
+high = oof_risk > np.median(oof_risk)
+lr_grp = logrank_test(d.time[high], d.time[~high], d.event[high], d.event[~high])
+g = pd.DataFrame({"time": d.time.values, "event": d.event.values, "high": high.astype(int)})
+hr = float(np.exp(CoxPHFitter().fit(g, "time", "event").params_["high"]))
+k_hi = KaplanMeierFitter().fit(d.time[high], d.event[high]); k_lo = KaplanMeierFitter().fit(d.time[~high], d.event[~high])
+s5_hi, s5_lo = float(k_hi.survival_function_at_times(C.FIVE_YEARS).iloc[0]), float(k_lo.survival_function_at_times(C.FIVE_YEARS).iloc[0])
+print(f"high vs low risk: HR = {hr:.2f}, log-rank p = {lr_grp.p_value:.2e}, 5-year survival {s5_hi:.2f} vs {s5_lo:.2f}")
+print("This marker is prognostic (who does worse). TCGA has no randomised treatment arms, so it cannot show who benefits from a treatment (predictive).")
+
+# %% [markdown]
+# ## D. Trial size: events needed (Schoenfeld) and an enrolment simulation
+# Suppose a trial enrols only the high-risk group and tests a new treatment against standard care (1:1).
+# Events needed = (z_{1-a/2} + z_{1-b})^2 / (0.25 * ln(HR)^2), for 80% power and two-sided alpha = 0.05.
+# Patients needed = events / probability of an event within follow-up. The enrolment numbers below are
+# assumptions, not data: 30 sites, each enrolling Poisson(1.0) eligible high-risk patients a month.
+
+# %%
+z = norm.ppf(0.975) + norm.ppf(0.80)
+hrs = np.linspace(0.55, 0.85, 31)
+events = z**2 / (0.25 * np.log(hrs) ** 2)
+p_event = 1 - s5_hi  # 5-year event probability in the high-risk group (control arm)
+patients = events / p_event
+for h in [0.6, 0.7, 0.8]:
+    e = z**2 / (0.25 * np.log(h) ** 2)
+    print(f"HR {h}: {e:.0f} events, about {e/p_event:.0f} high-risk patients with 5-year follow-up")
+
+rng = np.random.default_rng(C.SEED)
+target = int(np.ceil(z**2 / (0.25 * np.log(0.7) ** 2) / p_event))
+months = []
+for _ in range(5000):
+    total, m = 0, 0
+    while total < target:
+        m += 1; total += rng.poisson(1.0, 30).sum()
+    months.append(m)
+months = np.array(months)
+print(f"enrolling {target} patients (HR 0.7): median {np.median(months):.0f} months, 90th percentile {np.percentile(months, 90):.0f} months")
+
+try:  # live trial landscape from ClinicalTrials.gov (API v2), as in Lab 12
+    import requests
+    r = requests.get("https://clinicaltrials.gov/api/v2/studies", timeout=20,
+                     params={"query.cond": "breast cancer", "filter.overallStatus": "RECRUITING", "countTotal": "true", "pageSize": 1})
+    n_recruiting = r.json().get("totalCount")
+    print("recruiting breast cancer trials on ClinicalTrials.gov today:", n_recruiting)
+except Exception as e:
+    n_recruiting = None; print("ClinicalTrials.gov not reached:", e.__class__.__name__)
+
+# %% [markdown]
+# ## Figure 4
+
+# %%
+fig, ax = plt.subplots(1, 3, figsize=(14, 4.3))
+cols = {1: "#4C72B0", 2: "#55A868", 3: "#DD8452", 4: "#C44E52"}
+for s in sorted(st.stage.unique()):
+    m = st.stage == s
+    KaplanMeierFitter().fit(st.time[m] / 365.25, st.event[m], label=f"Stage {['I','II','III','IV'][int(s)-1]} (n={int(m.sum())})").plot_survival_function(ax=ax[0], ci_show=False, color=cols[int(s)])
+ax[0].set_xlabel("Years since diagnosis"); ax[0].set_ylabel("Overall survival"); ax[0].set_ylim(0, 1.02)
+ax[0].set_title(f"A. By stage (log-rank p = {lr_stage.p_value:.1e})", fontsize=10); ax[0].legend(fontsize=8)
+KaplanMeierFitter().fit(d.time[~high] / 365.25, d.event[~high], label=f"Low risk (n={int((~high).sum())})").plot_survival_function(ax=ax[1], color="#4C72B0")
+KaplanMeierFitter().fit(d.time[high] / 365.25, d.event[high], label=f"High risk (n={int(high.sum())})").plot_survival_function(ax=ax[1], color="#C44E52")
+ax[1].axvline(5, ls=":", color="grey"); ax[1].set_ylim(0, 1.02); ax[1].set_xlabel("Years since diagnosis")
+ax[1].set_title(f"B. Out-of-fold Cox risk, clinical + RNA\nHR {hr:.2f}, log-rank p = {lr_grp.p_value:.1e}", fontsize=10); ax[1].legend(fontsize=8)
+ax[2].plot(hrs, events, color="#8172B3", label="Events needed")
+ax[2].plot(hrs, patients, color="#937860", ls="--", label="High-risk patients needed")
+ax[2].set_yscale("log"); ax[2].set_xlabel("Hazard ratio the trial must detect"); ax[2].set_ylabel("Number (log scale)")
+ax[2].set_title("C. Trial size, 80% power, alpha 0.05, 1:1", fontsize=10); ax[2].legend(fontsize=8)
+fig.suptitle(f"Real TCGA-BRCA overall survival, n = {len(df)} patients ({int(df.event.sum())} deaths)", fontsize=10)
+fig.tight_layout(); fig.savefig("../figures/fig4_survival.png", dpi=200); plt.show()
+
+# %%
+json.dump({"n_all": len(df), "deaths_all": int(df.event.sum()), "median_followup_years": round(float(df.time.median() / 365.25), 2),
+           "stage_logrank_p": float(lr_stage.p_value), "stage_5y_survival": km5,
+           "cindex": {k: [round(float(np.mean(v)), 3), round(float(np.std(v)), 3)] for k, v in cidx.items()},
+           "n_cox": len(d), "deaths_cox": int(d.event.sum()), "risk_group_hr": round(hr, 2), "risk_group_logrank_p": float(lr_grp.p_value),
+           "five_year_survival_high_low": [round(s5_hi, 3), round(s5_lo, 3)],
+           "events_needed": {str(h): int(round(z**2 / (0.25 * np.log(h) ** 2))) for h in [0.6, 0.7, 0.8]},
+           "enrolment_target_hr07": target, "enrolment_months_median_p90": [float(np.median(months)), float(np.percentile(months, 90))],
+           "recruiting_trials_ctgov": n_recruiting},
+          open("../results/survival.json", "w"), indent=1)

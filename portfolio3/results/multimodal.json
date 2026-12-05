@@ -1,0 +1,141 @@
+{
+ "n": 334,
+ "deaths": 92,
+ "random_folds": {
+  "clinical": [
+   0.761,
+   0.054
+  ],
+  "RNA": [
+   0.671,
+   0.078
+  ],
+  "text": [
+   0.785,
+   0.054
+  ],
+  "late fusion": [
+   0.826,
+   0.053
+  ],
+  "early fusion": [
+   0.802,
+   0.057
+  ]
+ },
+ "random_folds_no_text": {
+  "clinical": [
+   0.761,
+   0.054
+  ],
+  "RNA": [
+   0.671,
+   0.078
+  ],
+  "late fusion": [
+   0.755,
+   0.066
+  ],
+  "early fusion": [
+   0.736,
+   0.062
+  ]
+ },
+ "unseen_hospitals_with_text": {
+  "clinical": [
+   0.771,
+   0.078
+  ],
+  "RNA": [
+   0.674,
+   0.065
+  ],
+  "text": [
+   0.583,
+   0.117
+  ],
+  "late fusion": [
+   0.757,
+   0.055
+  ],
+  "early fusion": [
+   0.727,
+   0.065
+  ]
+ },
+ "unseen_hospitals_without_text": {
+  "clinical": [
+   0.771,
+   0.078
+  ],
+  "RNA": [
+   0.674,
+   0.065
+  ],
+  "late fusion": [
+   0.761,
+   0.044
+  ],
+  "early fusion": [
+   0.737,
+   0.049
+  ]
+ },
+ "protein_set": {
+  "n": 256,
+  "deaths": 71,
+  "clinical": [
+   0.74,
+   0.069
+  ],
+  "RNA": [
+   0.656,
+   0.079
+  ],
+  "protein": [
+   0.656,
+   0.056
+  ],
+  "late fusion": [
+   0.754,
+   0.055
+  ],
+  "early fusion": [
+   0.742,
+   0.061
+  ]
+ },
+ "subtypes": [
+  {
+   "subtype": "LumA",
+   "n": 131,
+   "deaths": 23,
+   "AUROC": 0.736
+  },
+  {
+   "subtype": "LumB",
+   "n": 60,
+   "deaths": 19,
+   "AUROC": 0.764
+  },
+  {
+   "subtype": "Basal",
+   "n": 56,
+   "deaths": 13,
+   "AUROC": 0.646
+  },
+  {
+   "subtype": "Her2",
+   "n": 25,
+   "deaths": 10,
+   "AUROC": 0.733
+  }
+ ],
+ "coverage": {
+  "5-year label": 352,
+  "clinical": 1075,
+  "RNA": 1097,
+  "protein": 742,
+  "report text": 9523
+ }
+}

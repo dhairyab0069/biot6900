@@ -1,0 +1,25 @@
+train 546 images, malignant 147 (27%)
+val   78 images, malignant 21 (27%)
+test  156 images, malignant 42 (27%)
+device: mps
+epoch  1  train loss 0.789  val AUROC 0.901
+epoch  2  train loss 0.520  val AUROC 0.943
+epoch  3  train loss 0.402  val AUROC 0.985
+epoch  4  train loss 0.405  val AUROC 0.986
+epoch  5  train loss 0.283  val AUROC 0.995
+epoch  6  train loss 0.220  val AUROC 0.993
+epoch  7  train loss 0.163  val AUROC 0.991
+epoch  8  train loss 0.136  val AUROC 0.992
+epoch  9  train loss 0.111  val AUROC 0.992
+epoch 10  train loss 0.221  val AUROC 0.987
+epoch 11  train loss 0.132  val AUROC 0.964
+epoch 12  train loss 0.138  val AUROC 0.976
+epoch 13  train loss 0.109  val AUROC 0.987
+epoch 14  train loss 0.104  val AUROC 0.992
+epoch 15  train loss 0.124  val AUROC 0.968
+best validation AUROC: 0.995
+test AUROC 0.925 | sensitivity 0.86 | specificity 0.89 (threshold 0.5)
+95% bootstrap CI for test AUROC: 0.861 to 0.973
+test AUROC, centre only: 0.910
+test AUROC, border only: 0.818
+mean share of Grad-CAM weight in the centre 60% box: 0.54 (box is 36% of the image area)

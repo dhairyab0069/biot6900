@@ -38,3 +38,6 @@ module7/structure_assessment_ad.csv
 
 # Module 10: raw PathMNIST download (about 1 GB); the 17 MB subset file in module10/data is kept
 module10/data/raw/
+
+# Portfolio 3: trained model weights
+portfolio3/results/*.pt
