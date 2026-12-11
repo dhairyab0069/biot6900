@@ -155,7 +155,7 @@ print(f"text model on hospitals it has not seen: AUROC {np.nanmean(gcv_aucs):.3f
 # ## Figure 1: ROC curves (out-of-fold predictions, averaged over the 10 repeats)
 
 # %%
-fig, ax = plt.subplots(1, 2, figsize=(10, 4.2))
+fig, ax = plt.subplots(1, 3, figsize=(15, 4.4), gridspec_kw={"width_ratios": [1, 1.1, 0.9]})
 for name, oof, col in [("Rule features", oof_rule, "#4C72B0"), ("TF-IDF text", oof_txt, "#DD8452"),
                        ("TF-IDF, later-event words removed", oof_nl, "#55A868")]:
     fpr, tpr, _ = roc_curve(y, oof)
@@ -168,6 +168,12 @@ keys = ["rule_features", "rule_unseen_hospitals", "tfidf_text", "tfidf_later_eve
 ax[1].bar(names, [res[k][0] for k in keys], yerr=[res[k][1] for k in keys], color=["#4C72B0", "#4C72B0", "#DD8452", "#55A868", "#8172B3", "#937860"], capsize=4)
 ax[1].axhline(0.5, ls="--", color="grey", lw=1); ax[1].set_ylim(0.3, 1); ax[1].set_ylabel("AUROC (mean ± SD, 50 folds)")
 ax[1].set_title("B. Leakage and hospital checks", fontsize=10); ax[1].tick_params(axis="x", labelsize=8)
+# C. Which words drive the text model (coefficients of the model fitted on all reports)
+top = pd.concat([coef.head(10), coef.tail(10)])
+ax[2].barh(top.index, top.values, color=["#4C72B0" if v < 0 else "#C44E52" for v in top.values])
+ax[2].axvline(0, color="grey", lw=1); ax[2].tick_params(axis="y", labelsize=7)
+ax[2].set_xlabel("Logistic regression coefficient\n(red: death within 5 years, blue: survival)", fontsize=8)
+ax[2].set_title("C. Words that drive the text model", fontsize=10)
 fig.suptitle(f"TCGA-BRCA pathology reports, n = {len(ids)} patients ({int(y.sum())} died within 5 years)", fontsize=10)
 fig.tight_layout(); fig.savefig("../figures/fig1_nlp.png", dpi=200); plt.show()
 

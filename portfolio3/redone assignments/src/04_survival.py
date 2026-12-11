@@ -93,6 +93,24 @@ print(f"high vs low risk: HR = {hr:.2f}, log-rank p = {lr_grp.p_value:.2e}, 5-ye
 print("This marker is prognostic (who does worse). TCGA has no randomised treatment arms, so it cannot show who benefits from a treatment (predictive).")
 
 # %% [markdown]
+# ## C2. Does the risk score work in every subgroup? Out-of-fold C-index within stage, age and PAM50 groups
+# (groups with at least 10 deaths). A score that only separates stage I from stage IV would look good pooled
+# but add nothing within a stage.
+
+# %%
+pam_d = d["pam50"].fillna("unknown").values; age_d = d["age"].values; st_d = d["stage"].values
+grp_def = {"Stage I-II": st_d <= 2, "Stage III-IV": st_d >= 3, "Age < 50": age_d < 50, "Age 50-64": (age_d >= 50) & (age_d < 65),
+           "Age 65+": age_d >= 65, "LumA": pam_d == "LumA", "LumB": pam_d == "LumB", "Basal": pam_d == "Basal", "Her2": pam_d == "Her2"}
+crow = []
+for gname, m in grp_def.items():
+    n, ev = int(m.sum()), int(d.event.values[m].sum())
+    ci = round(float(concordance_index(d.time.values[m], -oof_risk[m], d.event.values[m])), 3) if ev >= 10 else np.nan
+    crow.append((gname, n, ev, ci))
+sub_c = pd.DataFrame(crow, columns=["group", "n", "deaths", "C-index"])
+print(sub_c.to_string(index=False))
+print("pooled out-of-fold C-index (repeat 1):", round(float(concordance_index(d.time, -oof_risk, d.event)), 3))
+
+# %% [markdown]
 # ## D. Trial size: events needed (Schoenfeld) and an enrolment simulation
 # Suppose a trial enrols only the high-risk group and tests a new treatment against standard care (1:1).
 # Events needed = (z_{1-a/2} + z_{1-b})^2 / (0.25 * ln(HR)^2), for 80% power and two-sided alpha = 0.05.
@@ -126,14 +144,18 @@ try:  # live trial landscape from ClinicalTrials.gov (API v2), as in Lab 12
                      params={"query.cond": "breast cancer", "filter.overallStatus": "RECRUITING", "countTotal": "true", "pageSize": 1})
     n_recruiting = r.json().get("totalCount")
     print("recruiting breast cancer trials on ClinicalTrials.gov today:", n_recruiting)
-except Exception as e:
-    n_recruiting = None; print("ClinicalTrials.gov not reached:", e.__class__.__name__)
+    json.dump({"recruiting_breast_cancer_trials": n_recruiting, "retrieved": pd.Timestamp.today().strftime("%Y-%m-%d")},
+              open("../results/ctgov_cache.json", "w"), indent=1)
+except Exception as e:  # offline: fall back to the last successful query, and say so
+    cache = json.load(open("../results/ctgov_cache.json")) if os.path.exists("../results/ctgov_cache.json") else {}
+    n_recruiting = cache.get("recruiting_breast_cancer_trials")
+    print("ClinicalTrials.gov not reached:", e.__class__.__name__, "| using the cached count", n_recruiting, "from", cache.get("retrieved"))
 
 # %% [markdown]
 # ## Figure 4
 
 # %%
-fig, ax = plt.subplots(1, 3, figsize=(14, 4.3))
+fig, ax = plt.subplots(2, 2, figsize=(12, 8.4)); ax = ax.ravel()
 cols = {1: "#4C72B0", 2: "#55A868", 3: "#DD8452", 4: "#C44E52"}
 for s in sorted(st.stage.unique()):
     m = st.stage == s
@@ -148,6 +170,12 @@ ax[2].plot(hrs, events, color="#8172B3", label="Events needed")
 ax[2].plot(hrs, patients, color="#937860", ls="--", label="High-risk patients needed")
 ax[2].set_yscale("log"); ax[2].set_xlabel("Hazard ratio the trial must detect"); ax[2].set_ylabel("Number (log scale)")
 ax[2].set_title("C. Trial size, 80% power, alpha 0.05, 1:1", fontsize=10); ax[2].legend(fontsize=8)
+s4 = sub_c.dropna(subset=["C-index"]).iloc[::-1]
+ax[3].barh(s4["group"] + "  (n=" + s4["n"].astype(str) + ", " + s4["deaths"].astype(str) + ")", s4["C-index"],
+           color=["#937860" if g.startswith("Stage") else "#8172B3" if g.startswith("Age") else "#55A868" for g in s4["group"]])
+ax[3].axvline(0.5, ls="--", color="grey", lw=1); ax[3].axvline(concordance_index(d.time, -oof_risk, d.event), ls=":", color="#C44E52", lw=1.2)
+ax[3].set_xlim(0.3, 1); ax[3].set_xlabel("C-index (dotted: all patients)"); ax[3].tick_params(axis="y", labelsize=8)
+ax[3].set_title("D. Out-of-fold risk score by subgroup (n, deaths)", fontsize=10)
 fig.suptitle(f"Real TCGA-BRCA overall survival, n = {len(df)} patients ({int(df.event.sum())} deaths)", fontsize=10)
 fig.tight_layout(); fig.savefig("../figures/fig4_survival.png", dpi=200); plt.show()
 
@@ -159,5 +187,5 @@ json.dump({"n_all": len(df), "deaths_all": int(df.event.sum()), "median_followup
            "five_year_survival_high_low": [round(s5_hi, 3), round(s5_lo, 3)],
            "events_needed": {str(h): int(round(z**2 / (0.25 * np.log(h) ** 2))) for h in [0.6, 0.7, 0.8]},
            "enrolment_target_hr07": target, "enrolment_months_median_p90": [float(np.median(months)), float(np.percentile(months, 90))],
-           "recruiting_trials_ctgov": n_recruiting},
+           "recruiting_trials_ctgov": n_recruiting, "subgroup_cindex": sub_c.to_dict(orient="records")},
           open("../results/survival.json", "w"), indent=1)

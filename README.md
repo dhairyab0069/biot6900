@@ -27,6 +27,9 @@ This is my BIOT 6900 coursework, by Dhairya Bhatia (Northeastern University). Th
 | II | Portfolio 2 | Modules 5 to 8 together | Skeleton so far | `portfolio2` |
 | III | 9 | HIV (synthetic cohort) | How much of a clinical model's skill is leakage? | `module9` |
 | III | 10 | Colorectal cancer (tissue images) | Does a pathology model learn tissue or a scanner tag? | `module10` |
+| III | 11 | Multimodal fusion (course stand-in data) | Does fusing data types beat the best single type? | `module11` |
+| III | 12 | Breast cancer | Can a marker select patients, and how big must the trial be? | `module12` |
+| III | Portfolio 3 | Breast cancer only (Labs 9 to 12 redone on TCGA-BRCA and BreastMNIST) | Who dies within 5 years of diagnosis, and can the model be trusted? | `portfolio3/redone assignments` |
 
 Module 1 is setup (`module1`).
 
@@ -435,7 +438,7 @@ module9/          HIV clinical NLP and leakage: graded notebook
 module10/         colon tissue shortcut test: executed notebook, subset builder, report
 module11/         Module 11 notebook, scoreboard and report
 module12/         breast cancer trial design: graded notebook, registry pulls, figures, report
-portfolio3/       Labs 9 to 12 brought together on breast cancer
+portfolio3/       Labs 9 to 12 redone on breast cancer data only ("redone assignments" folder), README
 figures/          the animation at the top of this README
 scripts/          make_readme_gif.py
 ```

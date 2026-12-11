@@ -40,7 +40,7 @@ module7/assignment/structure_assessment_ad.csv
 module10/assignment/data/raw/
 
 # Portfolio 3: trained model weights
-portfolio3/results/*.pt
+portfolio3/redone assignments/results/*.pt
 
 # LibreOffice/Word lock files
 .~lock.*#

@@ -75,28 +75,41 @@ def block_fit_transform(name, tr, te, X):
 def lr():
     return LogisticRegression(C=0.1, class_weight="balanced", max_iter=5000)
 
+def logit(p): p = np.clip(p, 1e-6, 1 - 1e-6); return np.log(p / (1 - p))
+
 def run(blocks, y, cv, groups=None):
     """blocks: dict name -> X. Returns per-fold AUROC for each single type, late fusion and early fusion,
-    plus pooled out-of-fold early-fusion predictions."""
+    plus pooled out-of-fold predictions (averaged over repeats) for every model.
+    Also: late fusion when one data type is missing for the test patient (average of the types that are there),
+    and a prior-corrected late fusion for calibration: class_weight='balanced' trains as if half the patients died,
+    so each probability is shifted back to the training-fold death rate (logit + log(pi / (1 - pi)))."""
     names = list(blocks)
-    out = {k: [] for k in names + ["late fusion", "early fusion"]}
-    oof = np.zeros(len(y)); cnt = np.zeros(len(y))
+    out = {k: [] for k in names + ["late fusion", "early fusion"] + [f"late fusion, {n} missing" for n in names if len(names) > 2]}
+    oof = {k: np.zeros(len(y)) for k in names + ["late fusion", "early fusion", "late fusion corrected"]}
+    cnt = np.zeros(len(y))
     for tr, te in cv.split(np.zeros(len(y)), y, groups):
-        P, A_tr, A_te = [], [], []
+        P, Pc, A_tr, A_te = [], [], [], []
+        shift = np.log(y[tr].mean() / (1 - y[tr].mean()))
         for n in names:
             a, b = block_fit_transform(n, tr, te, blocks[n])
             p = lr().fit(a, y[tr]).predict_proba(b)[:, 1]
             out[n].append(roc_auc_score(y[te], p)); P.append(p); A_tr.append(a); A_te.append(b)
-        out["late fusion"].append(roc_auc_score(y[te], np.mean(P, 0)))
+            Pc.append(1 / (1 + np.exp(-(logit(p) + shift)))); oof[n][te] += p
+        late = np.mean(P, 0)
+        out["late fusion"].append(roc_auc_score(y[te], late)); oof["late fusion"][te] += late
+        oof["late fusion corrected"][te] += np.mean(Pc, 0)
+        if len(names) > 2:
+            for j, n in enumerate(names):
+                out[f"late fusion, {n} missing"].append(roc_auc_score(y[te], np.mean([P[i] for i in range(len(names)) if i != j], 0)))
         pe = lr().fit(np.hstack(A_tr), y[tr]).predict_proba(np.hstack(A_te))[:, 1]
-        out["early fusion"].append(roc_auc_score(y[te], pe)); oof[te] += pe; cnt[te] += 1
-    return {k: np.array(v) for k, v in out.items()}, oof / np.maximum(cnt, 1)
+        out["early fusion"].append(roc_auc_score(y[te], pe)); oof["early fusion"][te] += pe; cnt[te] += 1
+    return {k: np.array(v) for k, v in out.items()}, {k: v / np.maximum(cnt, 1) for k, v in oof.items()}
 
 cv = RepeatedStratifiedKFold(n_splits=5, n_repeats=10, random_state=C.SEED)
-main, oof_early = run({"clinical": Xc, "RNA": Xr, "text": Xt}, y, cv)
-no_text, oof_nt = run({"clinical": Xc, "RNA": Xr}, y, cv)
+main, oof_main = run({"clinical": Xc, "RNA": Xr, "text": Xt}, y, cv)
+no_text, oof_nt2 = run({"clinical": Xc, "RNA": Xr}, y, cv)
 print("clinical + RNA + text (5-fold x 10):")
-for k, v in main.items(): print(f"  {k:14s} AUROC {v.mean():.3f} ± {v.std():.3f}")
+for k, v in main.items(): print(f"  {k:28s} AUROC {v.mean():.3f} ± {v.std():.3f}")
 print("clinical + RNA only:")
 for k in ["late fusion", "early fusion"]: print(f"  {k:14s} AUROC {no_text[k].mean():.3f} ± {no_text[k].std():.3f}")
 
@@ -135,9 +148,61 @@ rows = []
 for gname in ["LumA", "LumB", "Basal", "Her2"]:
     m = pam == gname; n, pos = int(m.sum()), int(y[m].sum())
     ok = n >= 25 and 5 <= pos <= n - 5
-    rows.append((gname, n, pos, round(roc_auc_score(y[m], oof_nt[m]), 3) if ok else np.nan))
+    rows.append((gname, n, pos, round(roc_auc_score(y[m], oof_nt2["early fusion"][m]), 3) if ok else np.nan))
 sub = pd.DataFrame(rows, columns=["subtype", "n", "deaths", "AUROC"])
 print(sub.to_string(index=False))
+
+# %% [markdown]
+# ## Performance of the main model (late fusion of clinical + RNA + text): ROC, calibration, subgroups
+# Pooled out-of-fold predictions (each patient scored by models that never saw them, averaged over 10 repeats).
+# Calibration: does a predicted 30% risk mean about 30% of those patients died? Shown before and after the prior
+# correction described in run(). Brier score = mean squared error of the probability (lower is better).
+# Subgroups: AUROC within stage, age and PAM50 groups with at least 25 patients and 5 deaths and 5 survivors.
+
+# %%
+from sklearn.metrics import roc_curve, brier_score_loss
+from sklearn.calibration import calibration_curve
+best_single = max(["clinical", "RNA", "text"], key=lambda k: main[k].mean())
+print("best single data type:", best_single, f"{main[best_single].mean():.3f}")
+brier = {k: round(float(brier_score_loss(y, oof_main[k])), 3) for k in ["late fusion", "late fusion corrected", best_single]}
+print("Brier score:", brier, "| death rate", round(float(y.mean()), 3))
+print("mean predicted risk: raw", round(float(oof_main["late fusion"].mean()), 3), "| corrected", round(float(oof_main["late fusion corrected"].mean()), 3))
+print("late fusion when one data type is missing at test time:")
+for k in main:
+    if "missing" in k: print(f"  {k:28s} AUROC {main[k].mean():.3f} ± {main[k].std():.3f}")
+
+stage = clin.loc[ids, "stage"].values; age = clin.loc[ids, "age"].values
+groups_def = {"Stage I-II": stage <= 2, "Stage III-IV": stage >= 3,
+              "Age < 50": age < 50, "Age 50-64": (age >= 50) & (age < 65), "Age 65+": age >= 65,
+              "LumA": pam == "LumA", "LumB": pam == "LumB", "Basal": pam == "Basal", "Her2": pam == "Her2"}
+srows = []
+for gname, m in groups_def.items():
+    n, pos = int(m.sum()), int(y[m].sum()); ok = n >= 25 and 5 <= pos <= n - 5
+    srows.append((gname, n, pos, round(roc_auc_score(y[m], oof_main["late fusion"][m]), 3) if ok else np.nan,
+                  round(float(oof_main["late fusion corrected"][m].mean()), 3), round(float(y[m].mean()), 3)))
+sub_main = pd.DataFrame(srows, columns=["group", "n", "deaths", "AUROC", "mean predicted risk", "observed death rate"])
+print(sub_main.to_string(index=False))
+
+fig, ax = plt.subplots(1, 3, figsize=(15, 4.4), gridspec_kw={"width_ratios": [1, 1, 1.15]})
+for k, col, lab in [("late fusion", "#C44E52", "Late fusion (clinical + RNA + text)"), ("clinical", "#4C72B0", "Clinical only"),
+                    ("text", "#DD8452", "Report text only"), ("RNA", "#55A868", "RNA only")]:
+    fpr, tpr, _ = roc_curve(y, oof_main[k]); ax[0].plot(fpr, tpr, color=col, label=f"{lab} ({roc_auc_score(y, oof_main[k]):.2f})")
+ax[0].plot([0, 1], [0, 1], ls="--", color="grey", lw=1); ax[0].set_xlabel("False positive rate"); ax[0].set_ylabel("True positive rate")
+ax[0].legend(fontsize=7.5, loc="lower right"); ax[0].set_title("A. ROC, pooled out-of-fold predictions", fontsize=10)
+for k, col, lab in [("late fusion", "#C44E52", "As trained (balanced weights)"), ("late fusion corrected", "#8172B3", "Prior-corrected")]:
+    fr, mp = calibration_curve(y, oof_main[k], n_bins=5, strategy="quantile")
+    ax[1].plot(mp, fr, "o-", color=col, label=f"{lab}, Brier {brier[k]:.3f}")
+ax[1].plot([0, 1], [0, 1], ls="--", color="grey", lw=1); ax[1].set_xlim(0, 1); ax[1].set_ylim(0, 1)
+ax[1].set_xlabel("Mean predicted risk (quintiles)"); ax[1].set_ylabel("Observed death within 5 years")
+ax[1].legend(fontsize=7.5, loc="upper left"); ax[1].set_title("B. Calibration, late fusion", fontsize=10)
+s3 = sub_main.dropna(subset=["AUROC"]).iloc[::-1]
+ax[2].barh(s3["group"] + "  (n=" + s3["n"].astype(str) + ", " + s3["deaths"].astype(str) + ")", s3["AUROC"],
+           color=["#937860" if g.startswith("Stage") else "#8172B3" if g.startswith("Age") else "#55A868" for g in s3["group"]])
+ax[2].axvline(0.5, ls="--", color="grey", lw=1); ax[2].axvline(main["late fusion"].mean(), ls=":", color="#C44E52", lw=1.2)
+ax[2].set_xlim(0.3, 1); ax[2].set_xlabel("AUROC (dotted: all patients)"); ax[2].tick_params(axis="y", labelsize=8)
+ax[2].set_title("C. Late fusion by subgroup (n, deaths)", fontsize=10)
+fig.suptitle(f"Main model on real TCGA-BRCA, n = {len(ids)} ({int(y.sum())} deaths within 5 years)", fontsize=10)
+fig.tight_layout(); fig.savefig("../figures/fig5_performance.png", dpi=200); plt.show()
 
 # %% [markdown]
 # ## Figure 3
@@ -166,5 +231,6 @@ summ = lambda d: {k: [round(float(np.nanmean(v)), 3), round(float(np.nanstd(v)),
 json.dump({"n": len(ids), "deaths": int(y.sum()), "random_folds": summ(main), "random_folds_no_text": summ(no_text),
            "unseen_hospitals_with_text": summ(grp["with text"]), "unseen_hospitals_without_text": summ(grp["without text"]),
            "protein_set": {"n": len(ids_p), "deaths": int(yp.sum()), **summ(prot_res)},
-           "subtypes": sub.to_dict(orient="records"), "coverage": {k: len(v) for k, v in sets.items()}},
+           "subtypes": sub.to_dict(orient="records"), "best_single": best_single, "brier": brier,
+           "subgroups_late_fusion": sub_main.to_dict(orient="records"), "coverage": {k: len(v) for k, v in sets.items()}},
           open("../results/multimodal.json", "w"), indent=1)
