@@ -1,7 +1,7 @@
 """Fetch the public evidence for my Module 7 knowledge graph from the Open Targets Platform API.
 
-Run from module7/:  python scripts/build_kg_data.py
-Starts from my own top 15 Alzheimer's genes (../module2/targets_ad.csv) and writes, to kg_data/:
+Run from module7/assignment/:  python scripts/build_kg_data.py
+Starts from my own top 15 Alzheimer's genes (../../module2/assignment/targets_ad.csv) and writes, to kg_data/:
   genes.csv        Ensembl id and Open Targets association score with Alzheimer's disease
   pathways.csv     Reactome pathways for each gene
   drugs.csv        drugs and clinical candidates acting on each gene, with their furthest stage
@@ -37,7 +37,7 @@ def q(query, **variables):
     raise RuntimeError(f"Open Targets query failed: {r.status_code} {r.text[:300]}")
 
 
-top = pd.read_csv(HERE.parent / "module2" / "targets_ad.csv")
+top = pd.read_csv(HERE.parents[1] / "module2" / "assignment" / "targets_ad.csv")
 genes = []
 for sym in top["gene"]:
     hits = q('query($s:String!){ search(queryString:$s, entityNames:["target"], page:{index:0,size:5}){ hits{ id name } } }', s=sym)["search"]["hits"]

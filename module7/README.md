@@ -1,5 +1,7 @@
 # Module 7: My Alzheimer's knowledge graph (Neo4j)
 
+*Folders:* `assignment/` has my graded work (notebook, report, figures and data); `toy models/` has the course's toy and real-data walkthrough notebooks (not graded).
+
 Dhairya Bhatia · Alzheimer's disease (AD)
 
 This module connects my evidence from Modules 2–6 in one Neo4j knowledge graph. The 15 Alzheimer's genes from Module 2 carry my own results (RNA, protein, GWAS, druggability, structure), and around them I added public pathways, drugs, related diseases and symptoms from Open Targets, plus 200 patients from the Module 6 cohort. I then asked questions in Cypher, ranked the genes with PageRank fused with my scores, found communities, and stratified the patients by APOE genotype.
@@ -24,9 +26,9 @@ This module connects my evidence from Modules 2–6 in one Neo4j knowledge graph
 
 ## Data sources
 
-- *My outputs:* `../module2/targets_ad.csv`, `../module3/targets_ad_w3.csv`, `../module4/structure_assessment_ad.csv`.
+- *My outputs:* `../module2/assignment/targets_ad.csv`, `../module3/assignment/targets_ad_w3.csv`, `../module4/assignment/structure_assessment_ad.csv`.
 - *Open Targets Platform (public API, no key):* Ensembl ids, Alzheimer's association scores, Reactome pathways, drugs and clinical candidates, related-disease scores, and HPO phenotypes. Saved in `kg_data/` so the graph rebuilds offline.
-- *Module 6 cohort:* 200 people sampled from the course `data.zip` in `../module6/data/` (not committed). Their APOE genotypes are real 1000 Genomes data; their case labels are the course's simulation.
+- *Module 6 cohort:* 200 people sampled from the course `data.zip` in `../module6/assignment/data/` (not committed). Their APOE genotypes are real 1000 Genomes data; their case labels are the course's simulation.
 
 ## Running it
 

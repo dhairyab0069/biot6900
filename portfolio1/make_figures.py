@@ -1,7 +1,7 @@
 """Figures for Portfolio Deliverable 1, made from Module 2-4 outputs (no new analysis).
 
 Run from the repository root:  python portfolio1/make_figures.py
-Needs module4/structures/ (downloaded by the Module 4 notebook) for the structure figure.
+Needs module4/assignment/structures/ (downloaded by the Module 4 notebook) for the structure figure.
 """
 from pathlib import Path
 import numpy as np
@@ -20,11 +20,11 @@ plt.rcParams.update({"figure.dpi": 150, "savefig.dpi": 220, "font.size": 9, "fon
                      "xtick.color": MUTED, "ytick.color": MUTED, "axes.titleweight": "bold",
                      "axes.titlesize": 10, "axes.titlelocation": "left"})
 
-rna = pd.read_csv(ROOT / "module2/data/ad_transcriptomics.tsv", sep="\t")
-prot = pd.read_csv(ROOT / "module2/data/ad_proteomics.tsv", sep="\t")
-gwas = pd.read_csv(ROOT / "module2/data/ad_gwas.tsv", sep="\t")
-full = pd.read_csv(ROOT / "module2/targets_ad_full.csv")
-top = pd.read_csv(ROOT / "module2/targets_ad.csv")
+rna = pd.read_csv(ROOT / "module2/assignment/data/ad_transcriptomics.tsv", sep="\t")
+prot = pd.read_csv(ROOT / "module2/assignment/data/ad_proteomics.tsv", sep="\t")
+gwas = pd.read_csv(ROOT / "module2/assignment/data/ad_gwas.tsv", sep="\t")
+full = pd.read_csv(ROOT / "module2/assignment/targets_ad_full.csv")
+top = pd.read_csv(ROOT / "module2/assignment/targets_ad.csv")
 
 
 # ---------- Figure 1: multi-omics integration (RNA vs protein, sized by GWAS) ----------
@@ -125,7 +125,7 @@ def color_of(p):
 
 def draw_structure(ax, uni, pockets, title):
     """pockets: list of (fpocket id, label, colour, label offset in points)."""
-    s = ROOT / "module4/structures"
+    s = ROOT / "module4/assignment/structures"
     xyz, plddt, _ = read_ca(s / f"AF-{uni}.pdb")
     centre = xyz.mean(0)
     _, _, vt = np.linalg.svd(xyz - centre, full_matrices=False)      # view along the two widest axes

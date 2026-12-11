@@ -1,5 +1,7 @@
 # Module 5: Variant interpretation on CYP2C19
 
+*Folders:* `assignment/` has my graded work (notebook, report, figures and data); `toy models/` has the course's toy and real-data walkthrough notebooks (not graded).
+
 Dhairya Bhatia · Gene: **CYP2C19** (assigned on Canvas)
 
 This module interprets the ClinVar variants of CYP2C19, a liver enzyme that activates clopidogrel and breaks down several common drugs. I filtered variants by population frequency, calibrated CADD against known labels, tried to reclassify the 33 variants of uncertain significance (VUS), and examined one variant where the tools disagree (CYP2C19\*2).
@@ -9,7 +11,7 @@ This module interprets the ClinVar variants of CYP2C19, a liver enzyme that acti
 | `BIOT6900_Module5_Part3_Assignment.ipynb` | The assignment, run top to bottom (Kernel → Restart & Run All) |
 | `pgx_classified_CYP2C19.csv` | The 33 VUS with their CADD band, pooled evidence and my provisional call |
 | `REPORT.pdf` | The report (4 pages) |
-| `figures/`, `scripts/make_figures.py` | Report figure: CADD calibration bands with CYP2C19's own no-function alleles (`python module5/scripts/make_figures.py` from the repository root; needs the notebook's `data/` cache) |
+| `figures/`, `scripts/make_figures.py` | Report figure: CADD calibration bands with CYP2C19's own no-function alleles (`python module5/assignment/scripts/make_figures.py` from the repository root; needs the notebook's `data/` cache) |
 
 **Data sources (all public):**
 - MyVariant.info, which serves ClinVar (clinical labels), CADD, REVEL, AlphaMissense and gnomAD allele frequencies for each variant.

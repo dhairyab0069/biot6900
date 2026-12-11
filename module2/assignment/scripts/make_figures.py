@@ -1,6 +1,6 @@
 """Report figures for Module 2, re-plotted from targets_ad_full.csv (no new analysis).
 
-Run from the repository root:  python module2/scripts/make_figures.py
+Run from the repository root:  python module2/assignment/scripts/make_figures.py
 Figures 1 and 2 use the same plotting code as Portfolio Deliverable 1.
 """
 import sys
@@ -8,18 +8,18 @@ from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "portfolio1"))
 import make_figures as pf   # shared style, integration scatter and Venn diagrams
 
-OUT = ROOT / "module2" / "figures"
+OUT = ROOT / "module2" / "assignment" / "figures"
 OUT.mkdir(parents=True, exist_ok=True)
 pf.OUT = OUT
 
 
 def fig_top15():
     """Each top-15 gene's score split into its three equal-weight layer ranks."""
-    full = pd.read_csv(ROOT / "module2/targets_ad_full.csv")
+    full = pd.read_csv(ROOT / "module2/assignment/targets_ad_full.csv")
     parts = pd.DataFrame({"RNA": full.rna_lfc.abs().rank(pct=True),
                           "Protein": full.prot_lfc.abs().rank(pct=True),
                           "GWAS": full.neglog10p.rank(pct=True)}) / 3

@@ -1,5 +1,7 @@
 # Module 4: Structure-based druggability
 
+*Folders:* `assignment/` has my graded work (notebook, report, figures and data); `toy models/` has the course's toy and real-data walkthrough notebooks (not graded).
+
 Dhairya Bhatia · Alzheimer's disease (AD)
 
 This module takes my two Module 3 targets, ITGAX and APLNR, and asks whether their predicted 3D structures have a place where a drug could bind, and whether those structures can be trusted. I read AlphaFold confidence (pLDDT and PAE), compared each prediction with an experimental structure, found pockets with fpocket, and checked them against a real bound drug.

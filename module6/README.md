@@ -1,5 +1,7 @@
 # Module 6: Polygenic risk score portability
 
+*Folders:* `assignment/` has my graded work (notebook, report, figures and data); `toy models/` has the course's toy and real-data walkthrough notebooks (not graded).
+
 Dhairya Bhatia · Alzheimer's disease (AD)
 
 This module applies a published Alzheimer's polygenic risk score to real genomes from five ancestry groups and asks whether it works equally well for all of them. It does not: the score works best in Europeans (AUC 0.672) and falls to chance in the African-ancestry group (0.493). An extra check shows most of that drop comes from how the course simulated APOE e4's effect, not from APOE biology.

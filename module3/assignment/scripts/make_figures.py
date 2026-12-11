@@ -1,15 +1,15 @@
 """Report figures for Module 3 (the modality map is made by make_modality_map.py).
 
-Run from the repository root:  python module3/scripts/make_figures.py
-Reads targets_ad_w3.csv and the course data pack in module3/data/ (not committed).
+Run from the repository root:  python module3/assignment/scripts/make_figures.py
+Reads targets_ad_w3.csv and the course data pack in module3/assignment/data/ (not committed).
 """
 from pathlib import Path
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parents[2]
-M3 = ROOT / "module3"
+ROOT = Path(__file__).resolve().parents[3]
+M3 = ROOT / "module3" / "assignment"
 OUT = M3 / "figures"
 OUT.mkdir(parents=True, exist_ok=True)
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"

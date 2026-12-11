@@ -1,5 +1,7 @@
 # Module 8: One tumour, two views
 
+*Folders:* `assignment/` has my graded work (notebook, report, figures and data); `toy models/` has the course's toy and real-data walkthrough notebooks (not graded).
+
 *Name:* Dhairya Bhatia
 
 *Target gene:* EPCAM (the starter's default)

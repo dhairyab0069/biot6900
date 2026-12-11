@@ -1,5 +1,7 @@
 # Module 12: Trial design for a breast cancer risk signature
 
+*Folders:* `assignment/` has my graded work (notebook, report, figures and data); `toy models/` has the course's toy and real-data walkthrough notebooks (not graded).
+
 *Name:* Dhairya Bhatia
 
 *Disease:* breast cancer (node-positive primary breast cancer), the disease of my Module 8 work and Portfolio 3.

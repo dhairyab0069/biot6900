@@ -1,5 +1,7 @@
 # BIOT 6900 Module 9, Notebook 3: Clinical NLP and leakage
 
+*Folders:* `assignment/` has my graded work (notebook, report, figures and data); `toy models/` has the course's toy and real-data walkthrough notebooks (not graded).
+
 Name: Dhairya Bhatia
 
 Note: Sorry I ran the sepsis one earlier to test it out first before working on the HIV one.

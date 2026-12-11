@@ -1,7 +1,7 @@
 """Report figure for Module 5: why the pooled CADD calibration cannot be trusted for CYP2C19.
 
-Run from the repository root:  python module5/scripts/make_figures.py
-Reads the MyVariant.info caches in module5/data/ (written by the notebook on its first run) and
+Run from the repository root:  python module5/assignment/scripts/make_figures.py
+Reads the MyVariant.info caches in module5/assignment/data/ (written by the notebook on its first run) and
 repeats the notebook's own labelling and frequency filter, so the counts match the report.
 """
 from pathlib import Path
@@ -9,8 +9,8 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parents[2]
-M5 = ROOT / "module5"
+ROOT = Path(__file__).resolve().parents[3]
+M5 = ROOT / "module5" / "assignment"
 OUT = M5 / "figures"
 OUT.mkdir(parents=True, exist_ok=True)
 INK, MUTED = "#0b0b0b", "#52514e"

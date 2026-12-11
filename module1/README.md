@@ -1,5 +1,7 @@
 # Module 1: Setup and first database queries
 
+*Folder:* `assignment/` has the setup notebook.
+
 Dhairya Bhatia
 
 This module checks the `biot6900` environment and makes a first query to four biology databases. The last query, the APOE variant rs7412, is where the Alzheimer's disease thread of this repository begins.

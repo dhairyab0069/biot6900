@@ -1,7 +1,7 @@
 """README animation: the two AlphaFold models from Module 4, rotating, coloured by pLDDT, with pockets.
 
 Run from the repository root:  python scripts/make_readme_gif.py
-Needs module4/structures/ (downloaded by the Module 4 notebook). Writes figures/anim_structures.gif.
+Needs module4/assignment/structures/ (downloaded by the Module 4 notebook). Writes figures/anim_structures.gif.
 """
 from pathlib import Path
 
@@ -13,7 +13,7 @@ from matplotlib.animation import FuncAnimation, PillowWriter
 from mpl_toolkits.mplot3d.art3d import Line3DCollection
 
 ROOT = Path(__file__).resolve().parents[1]
-S = ROOT / "module4/structures"
+S = ROOT / "module4/assignment/structures"
 PLDDT = [(90, "#0053d6"), (70, "#65cbf3"), (50, "#ffdb13"), (0, "#ff7d45")]
 plt.rcParams.update({"font.family": "Arial", "font.size": 9})
 

@@ -1,5 +1,7 @@
 # Module 10: Build it, then break it
 
+*Folders:* `assignment/` has my graded work (notebook, report, figures and data); `toy models/` has the course's toy and real-data walkthrough notebooks (not graded).
+
 *Name:* Dhairya Bhatia
 
 *What this is:* a DenseNet121 classifier for colon tumour versus normal tissue (PathMNIST), a barcode tag I added to the tumour images as a confounder, and tests with a clean control to see if the model learned the tag.

@@ -1,6 +1,6 @@
 """Extra checks for the Module 6 report: how much of each group's AUC comes from APOE e4.
 
-Run from module6/:  python scripts/extra_checks.py
+Run from module6/assignment/:  python scripts/extra_checks.py
 Uses the same harmonisation as the notebook, then scores people three ways:
 the full score, the score without the two APOE SNPs, and e4 count alone.
 Writes figures/fig_auc_apoe.png and prints the numbers used in the report.

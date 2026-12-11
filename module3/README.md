@@ -1,5 +1,7 @@
 # Module 3: Target Triage with Protein Language Models in Alzheimer's Disease
 
+*Folders:* `assignment/` has my graded work (notebook, report, figures and data); `toy models/` has the course's toy and real-data walkthrough notebooks (not graded).
+
 **BIOT 6900 · Module 3 Assignment (Computational Lab 3)**
 Dhairya Bhatia · Northeastern University · Disease: **Alzheimer's disease (AD)**
 
@@ -16,7 +18,7 @@ and re-ranks the targets for Week 4 (structure prediction).
 | `targets_ad.csv` | Input: my Module 2 top 15 AD targets (copied from `../module2`) |
 | `targets_ad_w3.csv` | **Deliverable:** re-ranked targets, the hand-off to Week 4 |
 | `REPORT.pdf` | Written report (6 pages, with figures) |
-| `figures/` | Report figures: re-ranking, validation and variant-score plots (`python module3/scripts/make_figures.py` from the repository root; needs `data/`), and the modality map (`python scripts/make_modality_map.py`) |
+| `figures/` | Report figures: re-ranking, validation and variant-score plots (`python module3/assignment/scripts/make_figures.py` from the repository root; needs `data/`), and the modality map (`python scripts/make_modality_map.py`) |
 | `BIOT6900_Module3_Part2_RealData.ipynb` | Lab Part 2 notebook (self-paced, not graded) |
 | `data/` | The course data pack from Canvas (`BIOT6900_Module3_DataPack.zip`), not committed (see `.gitignore`) |
 

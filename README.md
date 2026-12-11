@@ -197,7 +197,7 @@ I fine-tuned a pretrained DenseNet121 on colon tumour against normal tissue imag
 | Significant in all three layers | 98 |
 | Rank of HLA-DRB1 / APOE / CLU / BIN1 | 2 / 11 / 31 / 53 |
 
-![RNA against protein change for the 1,115 genes](module2/figures/fig1_integration.png)
+![RNA against protein change for the 1,115 genes](module2/assignment/figures/fig1_integration.png)
 
 *Figure 1. RNA against protein change for the 1,115 genes. Blue moves the same way in both, orange disagrees.
 Dot size is GWAS strength; my top 15 are circled.*
@@ -216,7 +216,7 @@ APLNR).
 | APLNR | 10 | 6 | 0.68 | 0.03 |
 | APOE | 11 | 13 | 0.00 | 0.01 |
 
-![Small-molecule against antibody prior for the 15 targets](module3/figures/modality_map.png)
+![Small-molecule against antibody prior for the 15 targets](module3/assignment/figures/modality_map.png)
 
 *Figure 2. Small-molecule against antibody score for my 15 targets.*
 
@@ -262,7 +262,7 @@ The full write-up is the [Portfolio 1 report](portfolio1/REPORT.pdf).
 | CADD for \*2 / \*4 | 5.7 / 15.9, both in the "strong, benign" band |
 | Uncertain variants before → after | 33 → 33 |
 
-![CADD bands with CYP2C19's no-function alleles marked](module5/figures/fig_cadd_calibration.png)
+![CADD bands with CYP2C19's no-function alleles marked](module5/assignment/figures/fig_cadd_calibration.png)
 
 *Figure 3. CADD bands from pooled labelled variants. CYP2C19's no-function alleles \*2 and \*4 land in the
 "strong, benign" band, so the bands can't be trusted for this gene.*
@@ -277,7 +277,7 @@ The full write-up is the [Portfolio 1 report](portfolio1/REPORT.pdf).
 | Admixed American (AMR) | 347 | 0.555 | 0.557 | 6.3% |
 | African (AFR) | 500 | 0.493 | 0.580 | 28.0% |
 
-![AUC by ancestry with and without the APOE SNPs](module6/figures/fig_auc_apoe.png)
+![AUC by ancestry with and without the APOE SNPs](module6/assignment/figures/fig_auc_apoe.png)
 
 *Figure 4. AUC by ancestry for the full score, the score without its two APOE SNPs, and APOE e4 alone.*
 
@@ -298,7 +298,7 @@ The full write-up is the [Portfolio 1 report](portfolio1/REPORT.pdf).
 | 4 | HLA-DRB1 | 0.021 | 0.955 | 0.27 | 0.08 | 0.65 |
 | 5 | APOE | 0.028 | 0.902 | 0.02 | 0.79 | 0.61 |
 
-<img src="module7/figures/kg_neo4j_view.png" width="460" alt="Part of my knowledge graph in Neo4j: Alzheimer's and Parkinson disease with the genes and symptoms that connect them">
+<img src="module7/assignment/figures/kg_neo4j_view.png" width="460" alt="Part of my knowledge graph in Neo4j: Alzheimer's and Parkinson disease with the genes and symptoms that connect them">
 
 *Figure 5. Part of my graph in Neo4j Explore: Alzheimer's and Parkinson disease share APOE, APOC1, PECAM1 and
 HLA-DRB1; APOE carries the e4 variant; HLA-DRB1 and HLA-DRA meet in immune pathways.*
@@ -387,48 +387,55 @@ figures and the 3D structures.
 git clone https://github.com/dhairyab0069/biot6900.git
 cd biot6900
 conda activate biot6900
-python module2/scripts/get_data.py       # Module 2 downloads its own data (about 140 MB)
+python module2/assignment/scripts/get_data.py       # Module 2 downloads its own data (about 140 MB)
 jupyter lab                              # open a module's notebook, then Kernel → Restart & Run All
 ```
 
-- **Module 3** needs the course data pack from Canvas, unzipped to `module3/data/`.
-- **Module 4** downloads its AlphaFold and PDB files to `module4/structures/` on first run, and needs
+- **Module 3** needs the course data pack from Canvas, unzipped to `module3/assignment/data/`.
+- **Module 4** downloads its AlphaFold and PDB files to `module4/assignment/structures/` on first run, and needs
   fpocket (`conda install -c conda-forge fpocket`).
 - **Module 5** fetches CYP2C19 and DPYD from MyVariant.info on first run.
-- **Module 6** needs the course `data.zip` from Canvas, unzipped to `module6/data/`.
+- **Module 6** needs the course `data.zip` from Canvas, unzipped to `module6/assignment/data/`.
 - **Module 7** needs a free Neo4j AuraDB instance. Put its URI in the first code cell and its username and
   password in the environment (`conda env config vars set -n biot6900 NEO4J_USERNAME=... NEO4J_PASSWORD=...`),
-  never in the notebook. `python module7/scripts/build_kg_data.py` refreshes the Open Targets data.
+  never in the notebook. `python module7/assignment/scripts/build_kg_data.py` refreshes the Open Targets data.
 - **Module 8** was run on the Explorer cluster. The cluster could not read the Census, so I ran the starter's own query and sampling on a laptop and saved the 20,000-cell sample as `census_sample.h5ad` (about 312 MB, not committed); the notebook loads that file. To recreate it, run the starter's Census query.
 - **Module 9** runs from its notebook alone (synthetic cohort, seed fixed in the notebook).
-- **Module 10** needs `module10/data/pathmnist_tumour_vs_normal_subset.npz` (not committed, because `data/` is ignored). Use the Canvas file, or run `python module10/build_subset.py` (downloads about 1 GB from Zenodo).
+- **Module 10** needs `module10/assignment/data/pathmnist_tumour_vs_normal_subset.npz` (not committed, because `data/` is ignored). Use the Canvas file, or run `cd module10/assignment && python build_subset.py` (downloads about 1 GB from Zenodo).
 
 ### 6.3 Remake the figures
 
 ```bash
-python module2/scripts/make_figures.py      # Figure 1 and the Module 2 report figures
-python module3/scripts/make_figures.py      # Module 3 report figures (needs module3/data/)
-python portfolio1/make_figures.py           # portfolio figures (needs module4/structures/)
-python module5/scripts/make_figures.py      # Figure 3 (needs module5/data/)
-cd module6 && python scripts/extra_checks.py && cd ..   # Figure 4 (needs module6/data/)
-python scripts/make_readme_gif.py           # the animation at the top (needs module4/structures/)
+python module2/assignment/scripts/make_figures.py      # Figure 1 and the Module 2 report figures
+python module3/assignment/scripts/make_figures.py      # Module 3 report figures (needs module3/assignment/data/)
+python portfolio1/make_figures.py           # portfolio figures (needs module4/assignment/structures/)
+python module5/assignment/scripts/make_figures.py      # Figure 3 (needs module5/assignment/data/)
+cd module6/assignment && python scripts/extra_checks.py && cd ../..   # Figure 4 (needs module6/assignment/data/)
+python scripts/make_readme_gif.py           # the animation at the top (needs module4/assignment/structures/)
 ```
 
 ## 7. Where things are
+
+Each module folder has a README and two subfolders: `assignment/` holds my graded work (notebook, report,
+figures, data and scripts) and `toy models/` holds the course's toy and real-data walkthrough notebooks
+(not graded). Module 1 has only `assignment/`.
 
 ```
 module1/          setup notebook and first database queries
 module2/          multi-omics scoring: notebook, data download script, targets_ad.csv, figures, report
 module3/          druggability with protein language models: notebook, re-ranked targets, figures, report
-module4/          AlphaFold structures and pockets: notebooks, structure_assessment_ad.csv, figures, report
+module4/          AlphaFold structures and pockets: notebook, structure_assessment_ad.csv, figures, report
 portfolio1/       Labs 2 to 4 brought together: report and figures
 module5/          CYP2C19 variant interpretation: notebook, classified variants, figure, report
 module6/          polygenic risk across ancestries: graded notebook, extra-check script, figures, report
 module7/          Neo4j knowledge graph: notebook, Open Targets data and script, figures, report
-module8/          breast cancer single-cell and spatial view: executed notebook, two toy notebooks, report, README
+module8/          breast cancer single-cell and spatial view: executed notebook, report
 portfolio2/       Modules 5 to 8 together: report skeleton and README
-module9/          HIV clinical NLP and leakage: graded notebook, README
-module10/         colon tissue shortcut test: executed notebook, toy notebook, subset builder, report, README
+module9/          HIV clinical NLP and leakage: graded notebook
+module10/         colon tissue shortcut test: executed notebook, subset builder, report
+module11/         Module 11 notebook, scoreboard and report
+module12/         breast cancer trial design: graded notebook, registry pulls, figures, report
+portfolio3/       Labs 9 to 12 brought together on breast cancer
 figures/          the animation at the top of this README
 scripts/          make_readme_gif.py
 ```

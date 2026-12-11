@@ -1,5 +1,7 @@
 # Multi-Omics Target Prioritization in Alzheimer's Disease
 
+*Folders:* `assignment/` has my graded work (notebook, report, figures and data); `toy models/` has the course's toy and real-data walkthrough notebooks (not graded).
+
 **BIOT 6900 · Module 2 (Assignment 2): Independent Multi-Omics Target Discovery**
 Dhairya Bhatia · Northeastern University
 
@@ -19,7 +21,7 @@ direction agreement, and genes are ranked by an equal-weighted multi-evidence sc
 | `targets_ad_full.csv` | Full ranked list (1,115 genes), passed on to Week 3. |
 | `REPORT.pdf` | Written report (5 pages, with figures). |
 | `figures/` | Report figures: integration scatter, Venn diagrams, top-15 score breakdown. |
-| `scripts/make_figures.py` | Re-plots `figures/` from `targets_ad_full.csv` (`python module2/scripts/make_figures.py` from the repository root). |
+| `scripts/make_figures.py` | Re-plots `figures/` from `targets_ad_full.csv` (`python module2/assignment/scripts/make_figures.py` from the repository root). |
 
 ## Reproducing the analysis
 
