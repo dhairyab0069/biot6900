@@ -105,5 +105,63 @@
    "deaths": 14,
    "C-index": 0.732
   }
- ]
+ ],
+ "logrank_by_hand": {
+  "stage I to IV": {
+   "chi2": 92.46,
+   "df": 3,
+   "p": 6.491753664544607e-20,
+   "table": [
+    {
+     "index": "1",
+     "n": "182",
+     "observed O": "16",
+     "expected E": "30.9",
+     "O - E": "-14.9"
+    },
+    {
+     "index": "2",
+     "n": "613",
+     "observed O": "66",
+     "expected E": "80.6",
+     "O - E": "-14.6"
+    },
+    {
+     "index": "3",
+     "n": "246",
+     "observed O": "45",
+     "expected E": "28.3",
+     "O - E": "16.7"
+    },
+    {
+     "index": "4",
+     "n": "20",
+     "observed O": "15",
+     "expected E": "2.2",
+     "O - E": "12.8"
+    }
+   ]
+  },
+  "high vs low risk": {
+   "chi2": 45.36,
+   "df": 1,
+   "p": 1.639405254591275e-11,
+   "table": [
+    {
+     "index": "high",
+     "n": "529",
+     "observed O": "94",
+     "expected E": "55.2",
+     "O - E": "38.8"
+    },
+    {
+     "index": "low",
+     "n": "530",
+     "observed O": "48",
+     "expected E": "86.8",
+     "O - E": "-38.8"
+    }
+   ]
+  }
+ }
 }

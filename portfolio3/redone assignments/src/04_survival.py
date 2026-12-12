@@ -93,6 +93,40 @@ print(f"high vs low risk: HR = {hr:.2f}, log-rank p = {lr_grp.p_value:.2e}, 5-ye
 print("This marker is prognostic (who does worse). TCGA has no randomised treatment arms, so it cannot show who benefits from a treatment (predictive).")
 
 # %% [markdown]
+# ## C1. The log-rank test worked out from its formulas (checks lifelines)
+# At each distinct event time t_j: n = patients still at risk, d = events at t_j, n_g = at risk in group g.
+# Expected events in group g if every group had the same survival: E_g = sum_j d * n_g / n.
+# Variance-covariance (hypergeometric): V_gh += d (n - d) / (n - 1) * [ (n_g / n) 1(g = h) - n_g n_h / n^2 ].
+# Test statistic: chi2 = (O - E)' V^-1 (O - E), dropping one group (O - E sums to zero), on K - 1 degrees of freedom.
+
+# %%
+from scipy.stats import chi2 as chi2_dist
+
+def logrank_by_hand(time, event, group):
+    time, event, group = np.asarray(time, float), np.asarray(event, int), np.asarray(group)
+    levels = np.unique(group); K = len(levels)
+    O = np.zeros(K); E = np.zeros(K); V = np.zeros((K, K))
+    for tj in np.unique(time[event == 1]):
+        at_risk = time >= tj; n = at_risk.sum(); d = ((time == tj) & (event == 1)).sum()
+        n_g = np.array([(at_risk & (group == k)).sum() for k in levels])
+        O += np.array([((time == tj) & (event == 1) & (group == k)).sum() for k in levels])
+        E += d * n_g / n
+        if n > 1:
+            V += d * (n - d) / (n - 1) * (np.diag(n_g / n) - np.outer(n_g, n_g) / n**2)
+    diff = (O - E)[:-1]
+    stat = float(diff @ np.linalg.inv(V[:-1, :-1]) @ diff)
+    return pd.DataFrame({"n": [int((group == k).sum()) for k in levels], "observed O": O.astype(int),
+                         "expected E": E.round(1), "O - E": (O - E).round(1)}, index=levels), stat, float(chi2_dist.sf(stat, K - 1))
+
+hand = {}
+for name, (tt, ee, gg, ref) in {"stage I to IV": (st.time, st.event, st.stage.astype(int), lr_stage),
+                                "high vs low risk": (d.time, d.event, np.where(high, "high", "low"), lr_grp)}.items():
+    tab, stat, p = logrank_by_hand(tt, ee, gg)
+    print(f"{name}:"); print(tab.to_string())
+    print(f"  by hand: chi2 = {stat:.2f} on {len(tab) - 1} df, p = {p:.3g} | lifelines: chi2 = {ref.test_statistic:.2f}, p = {ref.p_value:.3g}\n")
+    hand[name] = {"chi2": round(stat, 2), "df": len(tab) - 1, "p": p, "table": tab.reset_index().astype(str).to_dict(orient="records")}
+
+# %% [markdown]
 # ## C2. Does the risk score work in every subgroup? Out-of-fold C-index within stage, age and PAM50 groups
 # (groups with at least 10 deaths). A score that only separates stage I from stage IV would look good pooled
 # but add nothing within a stage.
@@ -187,5 +221,5 @@ json.dump({"n_all": len(df), "deaths_all": int(df.event.sum()), "median_followup
            "five_year_survival_high_low": [round(s5_hi, 3), round(s5_lo, 3)],
            "events_needed": {str(h): int(round(z**2 / (0.25 * np.log(h) ** 2))) for h in [0.6, 0.7, 0.8]},
            "enrolment_target_hr07": target, "enrolment_months_median_p90": [float(np.median(months)), float(np.percentile(months, 90))],
-           "recruiting_trials_ctgov": n_recruiting, "subgroup_cindex": sub_c.to_dict(orient="records")},
+           "recruiting_trials_ctgov": n_recruiting, "subgroup_cindex": sub_c.to_dict(orient="records"), "logrank_by_hand": hand},
           open("../results/survival.json", "w"), indent=1)
