@@ -44,7 +44,7 @@ print("stage: (n, 5-year survival)", km5)
 
 # %% [markdown]
 # ## B. Cox models, 5-fold cross-validated concordance (C-index), repeated 5 times
-# Clinical only versus clinical + RNA (30 principal components of the 2000 most variable genes, fitted on train folds).
+# Clinical only versus clinical + RNA (10 principal components of the 2000 most variable genes, fitted on train folds).
 
 # %%
 CLIN_COLS = ["age", "stage", "nodes_pos", "er_pos", "pr_pos", "her2_pos"]

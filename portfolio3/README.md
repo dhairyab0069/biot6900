@@ -2,7 +2,7 @@
 
 *Name:* Dhairya Bhatia
 
-*Status:* analysis done, report not written yet.
+*Status:* analysis and report done. `Portfolio 3 report.docx` is the report (7 pages with references); save it as PDF for Canvas.
 
 *Scope:* the code in this folder is written specifically for breast cancer only (TCGA-BRCA and BreastMNIST). Column names, labels, subtypes (PAM50) and file paths are breast-cancer specific, so it will not run on another disease without changes.
 
@@ -91,14 +91,14 @@ The notebooks are built from `src/*.py` with `python make_nb.py src/01_nlp.py no
 
 ## Figures (for the four required in the report)
 
-| File | Shows | Required figure it covers |
-|---|---|---|
-| `fig0_schematic.png` | Data types in, one model per type, late fusion, outputs; imaging shown as a separate cohort; missing-data handling | Multimodal integration schematic |
-| `fig5_performance.png` | Main model: ROC against each single type, calibration before and after prior correction, AUROC by stage, age and PAM50 subtype | Model performance with subgroup breakdown |
-| `fig2_imaging.png` | Grad-CAM overlays (true and false positives and negatives), test ROC with the centre/border shortcut test, where the model looks | Explainability (Grad-CAM) |
-| `fig1_nlp.png` | Text model ROC, leakage and hospital checks, the words that drive the text model | Explainability (feature importance), supporting |
-| `fig4_survival.png` | Kaplan-Meier by stage and by predicted risk group, trial size, risk score C-index by subgroup | Stratification / survival |
-| `fig3_multimodal.png` | AUROC per data type and fusion, random folds vs unseen hospitals; early fusion by subtype | Supporting |
+| File | In the report | Shows | Required figure it covers |
+|---|---|---|---|
+| `fig0_schematic.png` | Figure 1 | Data types in, one model per type, late fusion, outputs; imaging shown as a separate cohort; missing-data handling | Multimodal integration schematic |
+| `fig5_performance.png` | Figure 4 | Main model: ROC against each single type, calibration before and after prior correction, AUROC by stage, age and PAM50 subtype | Model performance with subgroup breakdown |
+| `fig2_imaging.png` | Figure 3 | Grad-CAM overlays (true and false positives and negatives), test ROC with the centre/border shortcut test, where the model looks | Explainability (Grad-CAM) |
+| `fig1_nlp.png` | Figure 2 | Text model ROC, leakage and hospital checks, the words that drive the text model | Explainability (feature importance), supporting |
+| `fig4_survival.png` | Figure 5 | Kaplan-Meier by stage and by predicted risk group, trial size, risk score C-index by subgroup | Stratification / survival |
+| `fig3_multimodal.png` | not used (numbers in Table 2) | AUROC per data type and fusion, random folds vs unseen hospitals; early fusion by subtype | Supporting |
 
 ## Notes and limits
 
@@ -110,4 +110,4 @@ The notebooks are built from `src/*.py` with `python make_nb.py src/01_nlp.py no
 
 ## AI use
 
-Claude Code (Anthropic) was used for AI-assisted coding. It wrote the code first, and when something failed it was used to find what was wrong (for example wrong function arguments, syntax errors, or a package that was deprecated or missing) and fix it. It was also used to fix grammar and to check the report against the rubric for anything left out or missing. The code was run in VS Code in the `biot6900` conda environment. All biological and clinical interpretation is my own.
+Claude Code (Anthropic) was used for AI-assisted coding. It wrote the code first, and when something failed it was used to find what was wrong (for example wrong function arguments, syntax errors, or a package that was deprecated or missing) and fix it. It was also used to fix grammar and to check the report against the rubric for anything left out or missing. It also drafted the interpretation paragraphs from my results, which I reviewed and edited. The code was run in VS Code in the `biot6900` conda environment.
